@@ -42,21 +42,24 @@ Notice:
 Open `src/Plugins/StoragePlugin/StoragePlugin.php`, `BlogPlugin/BlogPlugin.php` and
 `AgentToolsPlugin/AgentToolsPlugin.php` and read only the attribute on top of each class. Notice:
 
-- `StoragePlugin` **provides** `RepositoryInterface::class`; `BlogPlugin` and `AgentToolsPlugin`
+- `StoragePlugin` **provides** `Post::class . 'Repository'`; `BlogPlugin` and `AgentToolsPlugin`
   **require** it. That is the whole capability graph of this app.
 - The runtime resolves that graph *before* any plugin's `boot()` runs: providers boot before
   requirers, and a `requires` with no `provides` stops the boot with a readable message instead of
-  failing mid-request. Change one class name in a `requires:` and watch it — try it.
+  failing mid-request. Change the id in one `requires:` and watch it — try it.
 
 ### 4. `src/Plugins/StoragePlugin/StoragePlugin.php` — the humblest plugin is the load-bearing one
 
 Notice:
 
 - It names **no backend**. It hands the app's `storage` config block to `milpa/data`'s
-  `RepositoryFactory::fromConfig()` and registers whatever comes back under the
-  `RepositoryInterface` capability.
+  `RepositoryFactory::fromConfig()` and registers whatever comes back under
+  `Post::class . 'Repository'`.
 - That is why switching the blog between a JSON file, SQLite, MySQL and memory is the one line in
   `Kernel::boot()` and touches no plugin, tool or test.
+- The id names the **entity**. `RepositoryInterface` is the type everyone codes against, never the
+  id: every repository implements it, so as an id it could not say whose rows it holds.
+  `tests/App/RepositoryWiringTest.php` keeps it that way.
 - No events, no tools. A plugin can be this small.
 
 ### 5. `src/Plugins/AgentToolsPlugin/BlogTools.php` — the agent surface

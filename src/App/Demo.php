@@ -37,7 +37,7 @@ final class Demo
         $this->say('milpa · example-agent-ready-blog — the loop, live');
         $this->say('plugin → capability → tool → verification → event → result');
         $this->say('');
-        $this->say('✔ Capability graph: StoragePlugin provides PostStorage → BlogPlugin requires it');
+        $this->say('✔ Capability graph: StoragePlugin provides PostRepository → BlogPlugin requires it');
         $names = array_map(static fn (array $t) => $t['name'], $registry->getToolSummaries());
         sort($names);
         $this->say('✔ ' . \count($this->kernel->plugins()) . ' plugins booted · tools: ' . implode(', ', $names));
@@ -94,7 +94,7 @@ final class Demo
         if (\in_array($decision, ['approve', 'a'], true)) {
             $this->kernel->verifier()->grant($request, 'human:you');
             /** @var RepositoryInterface<Post> $storage */
-            $storage = $this->kernel->container()->get(RepositoryInterface::class);
+            $storage = $this->kernel->container()->get(Post::class . 'Repository');
             $status = strtoupper($storage->find($id)->status);
             $this->say("✔ post #{$id} is now {$status} — the result arrived via event, handled by BlogPlugin");
             $this->say('');

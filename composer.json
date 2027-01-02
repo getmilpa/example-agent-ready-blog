@@ -11,7 +11,7 @@
     ],
     "require": {
         "php": ">=8.3",
-        "milpa/core": "^0.12",
+        "milpa/core": "^0.16",
         "milpa/data": "^0.3",
         "milpa/event-store": "^0.4",
         "milpa/http": "^0.5",

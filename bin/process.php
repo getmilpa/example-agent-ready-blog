@@ -111,7 +111,7 @@ if (!$asSomebodyElse->success) {
 }
 
 /** @var RepositoryInterface<Post> $posts */
-$posts = $kernel->container()->get(RepositoryInterface::class);
+$posts = $kernel->container()->get(Post::class . 'Repository');
 $status = $posts->find($postId)?->status;
 
 if ($asItself->success || $asSomebodyElse->success || $status !== 'draft') {

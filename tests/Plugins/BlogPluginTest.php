@@ -6,7 +6,6 @@ namespace Milpa\ExampleBlog\Tests\Plugins;
 
 use Milpa\Container\DIContainer;
 use Milpa\Data\FileRepository;
-use Milpa\Data\RepositoryInterface;
 use Milpa\Eventing\EventDispatcher;
 use Milpa\ExampleBlog\Blog\Post;
 use Milpa\ExampleBlog\Plugins\BlogPlugin\BlogPlugin;
@@ -25,7 +24,7 @@ final class BlogPluginTest extends TestCase
         $c = new DIContainer();
         $dispatcher = new EventDispatcher(new NullLogger());
         $c->registerService(MilpaEventDispatcherInterface::class, $dispatcher);
-        $c->registerService(RepositoryInterface::class, $storage);
+        $c->registerService(Post::class . 'Repository', $storage);
 
         $published = [];
         $dispatcher->subscribe('post.published', function (string $e, array $p) use (&$published): void {
@@ -49,7 +48,7 @@ final class BlogPluginTest extends TestCase
         $c = new DIContainer();
         $dispatcher = new EventDispatcher(new NullLogger());
         $c->registerService(MilpaEventDispatcherInterface::class, $dispatcher);
-        $c->registerService(RepositoryInterface::class, $storage);
+        $c->registerService(Post::class . 'Repository', $storage);
 
         (new BlogPlugin($c))->boot();
         $dispatcher->dispatch('verification.granted', ['subject' => 'gate:something.else']);

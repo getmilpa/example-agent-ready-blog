@@ -136,7 +136,7 @@ if (!$attempt->success) {
 // recursion, no in-memory shortcut: the refusal left the parent exactly where it was.
 $campaignState = (new ProcessInstance($campaignId, PublishCampaignProcess::build()))->currentState(new FileEventStore($eventsPath));
 /** @var RepositoryInterface<Post> $posts */
-$posts = $kernel->container()->get(RepositoryInterface::class);
+$posts = $kernel->container()->get(Post::class . 'Repository');
 $status = $posts->find($postId)?->status;
 
 if ($attempt->success || $campaignState !== PublishCampaignProcess::STATE_REVIEW || $status !== 'draft') {

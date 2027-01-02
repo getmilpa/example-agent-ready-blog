@@ -64,3 +64,27 @@ jobs:
           php bin/enroll.php | grep -q "DEMO identity"
           person=$(php bin/decide.php --grant); echo "$person"
           grep -q "now PUBLISHED" <<<"$person"
+      - name: The web view (smoke) — the home page and the post the process loop just published
+        run: |
+          log=$(mktemp)
+          php -S 127.0.0.1:0 -t public >"$log" 2>&1 &
+          server=$!
+          trap 'rc=$?; kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; [ "$rc" = 0 ] || cat "$log"; rm -f "$log"' EXIT
+          # Port 0 asks the system for a free port, and the server logs the one it got: these requests
+          # can only reach the server started here. If it dies, or says nothing in 10 s, the step fails.
+          url=
+          for _ in {1..100}; do
+            url=$(grep -m1 -oE 'http://127\.0\.0\.1:[1-9][0-9]*' "$log" || true)
+            kill -0 "$server"
+            [ -z "$url" ] || break
+            sleep 0.1
+          done
+          [ -n "$url" ] || { echo "the web server never said where it listens"; exit 1; }
+          get() { curl -fsS --max-time 10 -w '\nHTTP %{http_code}\n' "$url$1"; }
+          home=$(get /); echo "$home"
+          grep -qx 'HTTP 200' <<<"$home"
+          grep -qF '<a href="/post/1">Hello Milpa Process</a>' <<<"$home"
+          post=$(get /post/1); echo "$post"
+          grep -qx 'HTTP 200' <<<"$post"
+          grep -qF '<h1>Hello Milpa Process</h1>' <<<"$post"
+          grep -qF '<p>The publish_post process, demonstrated live: draft -&gt; review_gate -&gt; published.</p>' <<<"$post"

@@ -5,10 +5,10 @@ declare(strict_types=1);
 use Milpa\Data\RepositoryInterface;
 use Milpa\ExampleBlog\App\Kernel;
 use Milpa\ExampleBlog\Blog\Post;
-use Milpa\Runtime\Http\Router;
 use Milpa\Http\HttpMethod;
 use Milpa\Http\Routing\MatchStatus;
 use Milpa\Http\Routing\Route;
+use Milpa\Http\Routing\Router;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7Server\ServerRequestCreator;
 
@@ -21,7 +21,7 @@ require __DIR__ . '/../vendor/autoload.php';
 // Kernel::boot()'s one-config-line `storage` block names.
 $kernel = Kernel::boot(__DIR__ . '/../var/blog.db');
 /** @var RepositoryInterface<Post> $storage */
-$storage = $kernel->container()->get(RepositoryInterface::class);
+$storage = $kernel->container()->get(Post::class . 'Repository');
 
 $factory = new Psr17Factory();
 $request = (new ServerRequestCreator($factory, $factory, $factory, $factory))->fromGlobals();

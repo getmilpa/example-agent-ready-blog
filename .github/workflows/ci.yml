@@ -64,3 +64,10 @@ jobs:
           php bin/enroll.php | grep -q "DEMO identity"
           person=$(php bin/decide.php --grant); echo "$person"
           grep -q "now PUBLISHED" <<<"$person"
+      - name: The web view (smoke) — serves the post the process loop just published
+        run: |
+          php -S 127.0.0.1:8080 -t public >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          home=$(curl --silent --show-error --fail --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/)
+          grep -q 'href="/post/' <<<"$home"

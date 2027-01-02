@@ -190,7 +190,7 @@ foreach ($moved as $event) {
 $say('');
 
 /** @var RepositoryInterface<Post> $posts */
-$posts = $kernel->container()->get(RepositoryInterface::class);
+$posts = $kernel->container()->get(Post::class . 'Repository');
 $post = is_int($postId) ? $posts->find($postId) : null;
 $about = $post !== null ? "Post #{$post->id} \"{$post->title}\" is " . ($post->status === 'published' ? 'now PUBLISHED' : 'still a DRAFT') . '.' : '';
 

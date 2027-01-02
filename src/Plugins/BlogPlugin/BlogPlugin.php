@@ -13,7 +13,7 @@ use Milpa\Interfaces\Event\MilpaEventDispatcherInterface;
 use Milpa\Interfaces\Plugin\PluginInterface;
 
 /**
- * Plugin B — REQUIRES the PostStorage capability and closes the loop: when a
+ * Plugin B — REQUIRES the post repository and closes the loop: when a
  * human grants the verification, the `verification.granted` event lands here
  * and THIS handler publishes the post. The "result" arrives via event.
  */
@@ -23,7 +23,7 @@ use Milpa\Interfaces\Plugin\PluginInterface;
     site: 'https://github.com/getmilpa/example-agent-ready-blog',
     name: 'BlogPlugin',
     type: 'Service',
-    requires: [RepositoryInterface::class],
+    requires: [Post::class . 'Repository'],
 )]
 final class BlogPlugin implements PluginInterface
 {
@@ -41,7 +41,7 @@ final class BlogPlugin implements PluginInterface
                 return;
             }
             /** @var RepositoryInterface<Post> $storage */
-            $storage = $this->container->get(RepositoryInterface::class);
+            $storage = $this->container->get(Post::class . 'Repository');
             $post = $storage->find((int) $m[1]);
             if ($post === null || $post->status === 'published') {
                 return;

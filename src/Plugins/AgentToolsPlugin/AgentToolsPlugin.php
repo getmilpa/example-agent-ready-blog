@@ -34,7 +34,7 @@ use Milpa\ToolRuntime\Verification\HumanVerifier;
     site: 'https://github.com/getmilpa/example-agent-ready-blog',
     name: 'AgentToolsPlugin',
     type: 'Tools',
-    requires: [RepositoryInterface::class],
+    requires: [Post::class . 'Repository'],
 )]
 final class AgentToolsPlugin implements PluginInterface, ToolProviderInterface
 {
@@ -45,7 +45,7 @@ final class AgentToolsPlugin implements PluginInterface, ToolProviderInterface
     public function registerTools(ToolRegistryInterface $registry): void
     {
         /** @var RepositoryInterface<Post> $storage */
-        $storage = $this->container->get(RepositoryInterface::class);
+        $storage = $this->container->get(Post::class . 'Repository');
         /** @var HumanVerifier $verifier */
         $verifier = $this->container->get(HumanVerifier::class);
         $scanner = new ToolScanner($registry);

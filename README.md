@@ -57,7 +57,7 @@ You'll be asked to approve or reject a publish request interactively. Here's a r
 milpa · example-agent-ready-blog — the loop, live
 plugin → capability → tool → verification → event → result
 
-✔ Capability graph: StoragePlugin provides PostStorage → BlogPlugin requires it
+✔ Capability graph: StoragePlugin provides PostRepository → BlogPlugin requires it
 ✔ 3 plugins booted · tools: create_post, list_posts, process_instantiate, process_list_pending_approvals, process_submit_decision, publish_post, request_verification, resolve_verification
 
 → create_post("Hello Milpa") … draft #1 created (not mutating-gated: no friction)
@@ -466,8 +466,8 @@ is no longer something you re-read here, it's something you `require`.
 ## The storage backend is one config line
 
 Since `milpa/data` 0.2, `StoragePlugin` names **no backend**. It hands the app's `storage`
-config block to `RepositoryFactory::fromConfig()` and registers whatever comes back behind the
-same `RepositoryInterface` capability `BlogPlugin` requires. The block lives in
+config block to `RepositoryFactory::fromConfig()` and registers whatever comes back under
+`Post::class . 'Repository'` — the capability `BlogPlugin` requires. The block lives in
 `Kernel::boot()`:
 
 ```php
@@ -482,6 +482,14 @@ until 0.2 landed; today it ships on `'sqlite'` (a real database in one file, `va
 The switch touched zero plugin, tool, or test code — the same suite and the same
 `php bin/blog.php --auto-approve` loop prove both backends. Flip the driver back and they
 still do.
+
+**The id names the entity, not the interface.** `Milpa\Data\RepositoryInterface` is the *type*
+consumers code against; it is never the *id* a repository is registered under. The container
+keeps one service per id, so under the shared interface a second entity on the same backend
+would be silently ignored, and whoever asked for it would be handed posts. Here a second entity
+adds its own id — `Comment::class . 'Repository'` — and no existing line moves.
+`tests/App/RepositoryWiringTest.php` boots the app and fails if any plugin registers the shared
+interface.
 
 ## What this example is NOT
 
@@ -498,7 +506,7 @@ still do.
 ## The family
 
 This example consumes the published Milpa family, unmodified, from Packagist — riding the
-current tree (`milpa/core ^0.12`, `milpa/runtime ^0.17`, `milpa/tool-runtime ^0.19`,
+current tree (`milpa/core ^0.16`, `milpa/runtime ^0.17`, `milpa/tool-runtime ^0.19`,
 `milpa/orchestrator ^0.13`; `milpa/resolver` and `milpa/command` arrive transitively). The
 load-bearing packages:
 

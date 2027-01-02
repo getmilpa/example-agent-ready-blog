@@ -7,6 +7,7 @@ namespace Milpa\ExampleBlog\Tests\Identity;
 use Milpa\Data\RepositoryInterface;
 use Milpa\EventStore\FileEventStore;
 use Milpa\ExampleBlog\App\Kernel;
+use Milpa\ExampleBlog\Blog\Post;
 use Milpa\ExampleBlog\Identity\ApproverKeyring;
 use Milpa\ExampleBlog\Identity\SignedCallDesk;
 use Milpa\ExampleBlog\Tests\Support\Sandbox;
@@ -76,8 +77,8 @@ final class SignedCallDeskTest extends TestCase
 
     private function postStatus(): string
     {
-        /** @var RepositoryInterface<\Milpa\ExampleBlog\Blog\Post> $posts */
-        $posts = $this->kernel->container()->get(RepositoryInterface::class);
+        /** @var RepositoryInterface<Post> $posts */
+        $posts = $this->kernel->container()->get(Post::class . 'Repository');
 
         return (string) $posts->find($this->postId)?->status;
     }

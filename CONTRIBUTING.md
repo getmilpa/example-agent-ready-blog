@@ -21,9 +21,9 @@ and the suite makes real (throwaway) keys to sign with. Without it those tests a
 locally — and fail in CI, where a skipped guard would guard nothing.
 
 These run in CI on PHP 8.3 and 8.4 (alongside `composer validate --strict`, the dependency
-license gate, a `php -l` syntax pass, and two smoke tests — `bin/blog.php` run both
-`--auto-approve` and `--reject`, and the process loop run as its two sessions); run them
-locally before opening a PR.
+license gate, a `php -l` syntax pass, and three smoke tests — `bin/blog.php` run both
+`--auto-approve` and `--reject`, the process loop run as its two sessions, and the web view
+serving the post that loop published); run them locally before opening a PR.
 
 ## Guidelines
 
@@ -34,6 +34,9 @@ locally before opening a PR.
   three published packages as the only source of framework contracts: anything this repo
   implements inline (`src/App/*`) exists to demonstrate how small those contracts are to
   satisfy, not to become a fourth package.
+- **A repository is registered under its entity**: `Post::class . 'Repository'`, in the container
+  and in `provides:`/`requires:` alike. `RepositoryInterface` is a type to code against, never a
+  service id. `tests/App/RepositoryWiringTest.php` fails the build otherwise.
 - **Nobody builds a verified identity by hand.** The agent's sessions run as what they are —
   `ToolContext::cli()`, `ToolContext::stdio($id)` — and a person exists only as a signature
   `Identity\SignedCallDesk` accepted. A test or a script that needs a human decision makes a
